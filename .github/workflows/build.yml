@@ -43,14 +43,13 @@ jobs:
 
       - name: Set App Name
         run: |
-          python3 -c '
+          python3 - <<'EOF'
           from pathlib import Path
-          import html
           p = Path("android/app/src/main/res/values/strings.xml")
           text = p.read_text(encoding="utf-8")
-          text = text.replace(">Altin Tycoon<", f">{html.escape(\"Altın Tycoon\")}<")
+          text = text.replace(">Altin Tycoon<", ">Altın Tycoon<")
           p.write_text(text, encoding="utf-8")
-          '
+          EOF
 
       - name: Build Debug APK
         working-directory: android
