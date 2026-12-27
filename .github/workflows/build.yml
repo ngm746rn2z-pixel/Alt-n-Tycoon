@@ -23,13 +23,34 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Prepare Icon Asset
+        run: |
+          mkdir -p assets
+          if [ -f "E05D33C1-D09F-47E6-BA57-5A3AA6248D4A.jpeg" ]; then
+            cp "E05D33C1-D09F-47E6-BA57-5A3AA6248D4A.jpeg" assets/icon.png
+          fi
+
       - name: Init Capacitor & Add Android
         run: |
           npm init -y
-          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
-          npx cap init "Altin Tycoon" "com.ngm746.altintycoon" --web-dir=www
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest @capacitor/assets
+          npx cap init "Altın Tycoon" "com.ngm746.altintycoon" --web-dir=www
           npx cap add android
+          if [ -f "assets/icon.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#0b1d2c' --iconBackgroundColorDark '#0b1d2c'
+          fi
           npx cap sync android
+
+      - name: Set App Name
+        run: |
+          python3 -c '
+          from pathlib import Path
+          import html
+          p = Path("android/app/src/main/res/values/strings.xml")
+          text = p.read_text(encoding="utf-8")
+          text = text.replace(">Altin Tycoon<", f">{html.escape(\"Altın Tycoon\")}<")
+          p.write_text(text, encoding="utf-8")
+          '
 
       - name: Build Debug APK
         working-directory: android
