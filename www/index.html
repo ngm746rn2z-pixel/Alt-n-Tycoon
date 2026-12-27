@@ -60,6 +60,22 @@ header{background:linear-gradient(#5a371d,#2e1a0e)}#ctrl{background:linear-gradi
 #ctrl button,.acts button,.new{border:2px solid #1f5c17;border-image:none;border-radius:12px;background:linear-gradient(#7ed957,#3f9e2c);box-shadow:0 3px 0 #1f5c17,inset 0 2px #fff5;min-height:40px;padding:3px 8px;font-size:12px}
 #em,#cm,.acts button+button,.new{border-color:#174a7a;background:linear-gradient(#63c0ff,#2678c4);box-shadow:0 3px 0 #174a7a,inset 0 2px #fff5}
 #ctrl button:disabled,.acts button:disabled,.new:disabled{border-color:#4d4640;background:linear-gradient(#a59c92,#7d746b);box-shadow:0 3px 0 #4d4640}
+
+/* Telefon ve tablet uyumu */
+html,body{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{-webkit-touch-callout:none}
+#app{max-width:none;margin:0 auto;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+aside{background:linear-gradient(#3a2213,#241409)}
+header,aside{flex:none}
+main{min-height:0;min-width:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+img{-webkit-user-drag:none}
+#app.land{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.land header{grid-area:1/1}
+.land aside{grid-area:2/1;overflow-y:auto}
+.land main{grid-area:1/2/3/3}
+.land #ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;background:none}
+.land #ctrl button{min-height:56px;font-size:13px}
+.land #pres{font-size:16px;min-height:56px}
 </style></head><body><div id="app">
 <header><div><b id="gold"></b><span id="rate"></span></div></header>
 <main><button id="pres"></button>
@@ -125,6 +141,13 @@ $('pres').onclick=()=>{const g=gain();g<1?pop('Rebirth için kasanda <b>'+need()
 function away(){const sec=Math.min((Date.now()-S.t)/1000,28800),e=rate()*sec*.5;if(sec>30&&e>0){S.gold+=e;S.run+=e;pop(`Sen yokken madencilerin <b>${fmt(e)}</b> altın kazandı.`,[['Topla']])}S.t=Date.now()}
 S.s.forEach((s,i)=>addRow(i));away();
 if(!S.run&&!S.gems)pop('Önce madenciye, sonra asansöre, sonra taşıyıcıya dokun. Otomatik alınca işler kendiliğinden yürür.',[['Başla']]);
+
+const app=$('app'),side=document.createElement('aside');side.append($('pres'),$('ctrl'));app.insertBefore(side,app.querySelector('main'));
+function fit(){const W=innerWidth,H=innerHeight,land=W>H&&W>=560;
+const z=land?Math.max(.9,Math.min(1.6,W/760,H/560)):W<360?W/360:Math.max(1,Math.min(1.8,W/440,H/700));
+app.classList.toggle('land',land);app.style.zoom=z;app.style.width=Math.min(W/z,land?1100:640)+'px';app.style.height=H/z+'px';
+$('pop').firstChild.style.zoom=Math.max(1,z)}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();
 let last=performance.now(),n=0;(function loop(t){const dt=Math.min((t-last)/1000,.1);last=t;step(dt,t/1000);if(n++%8==0)ui();requestAnimationFrame(loop)})(last);
 setInterval(save,3000);addEventListener('pagehide',save);document.onvisibilitychange=()=>{if(document.hidden)save();else away()};
 </script></body></html>
